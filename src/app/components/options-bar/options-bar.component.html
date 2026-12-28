@@ -5,73 +5,58 @@
             <!-- Engine Selector -->
             <div class="d-flex align-items-center gap-2">
                 <label class="form-label mb-0 text-secondary small fw-bold">Engine:</label>
-                <select [ngModel]="selectedEngine()" (ngModelChange)="selectedEngine.set($event)" class="form-select form-select-sm bg-dark text-light border-secondary border-opacity-50" style="width: auto;">
-                    @for (option of languageOptions(); track option.id) {
-                    <option [value]="option.id" [disabled]="option.disabled">{{ option.label }}</option>
-                    }
-                </select>
+                <app-custom-select
+                    [options]="engineSelectOptions()"
+                    [value]="selectedEngine()"
+                    (valueChange)="onEngineChange($event)"
+                    minWidth="168px"
+                    ariaLabel="Select engine">
+                </app-custom-select>
             </div>
 
-            <!-- SQL Flavor Selector (Requirements 2, 4) -->
+            <!-- Engine-Specific Select Controls -->
+            @for (selectCfg of activeSelects(); track selectCfg.key) {
             <div class="d-flex align-items-center gap-2">
-                <label class="form-label mb-0 text-secondary small fw-bold">
-                    <i class="fa-solid fa-database text-info me-1"></i>Flavor:
-                </label>
-                <select [value]="selectedDialect()" (change)="onDialectChange($event)" class="form-select form-select-sm bg-dark text-light border-secondary border-opacity-50" style="min-width: 170px;">
-                    @for (flavor of dialects(); track flavor.id) {
-                    <option [value]="flavor.id">{{ flavor.name }}</option>
-                    }
-                </select>
+                <label class="form-label mb-0 text-secondary small fw-bold">{{ selectCfg.label }}:</label>
+                <app-custom-select
+                    [options]="selectCfg.options"
+                    [value]="getSelectValue(selectCfg)"
+                    (valueChange)="onSelectChange(selectCfg.key, $event)"
+                    [minWidth]="selectCfg.minWidth ?? '175px'"
+                    [ariaLabel]="'Select ' + selectCfg.label">
+                </app-custom-select>
             </div>
+            }
 
+            @if (activeToggles().length > 0) {
             <div class="vr bg-secondary opacity-50 d-none d-md-block" style="height: 24px;"></div>
 
-            <!-- Transformation Toggles -->
+            <!-- Engine-Specific Transformation Toggles -->
             <div class="d-flex flex-wrap align-items-center gap-3">
+                @for (toggle of activeToggles(); track toggle.key) {
                 <div class="form-check form-check-inline mb-0">
                     <input
                         class="form-check-input bg-dark border-secondary"
                         type="checkbox"
-                        id="toggleLiterals"
-                        [ngModel]="maskLiterals()"
-                        (ngModelChange)="maskLiterals.set($event); onToggleChange()"
-                    />
-                    <label class="form-check-label text-light small" for="toggleLiterals" title="Mask string literals with STR_x">
-                        Literals
+                        [id]="toggle.id"
+                        [ngModel]="getToggleValue(toggle)"
+                        (ngModelChange)="onToggleChange(toggle.key, $event)" />
+                    <label
+                        class="form-check-label text-light small"
+                        [for]="toggle.id"
+                        [attr.title]="toggle.title ?? null">
+                        {{ toggle.label }}
                     </label>
                 </div>
-
-                <div class="form-check form-check-inline mb-0">
-                    <input
-                        class="form-check-input bg-dark border-secondary"
-                        type="checkbox"
-                        id="toggleIdentifiers"
-                        [ngModel]="maskIdentifiers()"
-                        (ngModelChange)="maskIdentifiers.set($event); onToggleChange()"
-                    />
-                    <label class="form-check-label text-light small" for="toggleIdentifiers" title="Mask database, table, and column names">
-                        Identifiers
-                    </label>
-                </div>
-
-                <div class="form-check form-check-inline mb-0">
-                    <input
-                        class="form-check-input bg-dark border-secondary"
-                        type="checkbox"
-                        id="toggleComments"
-                        [ngModel]="stripComments()"
-                        (ngModelChange)="stripComments.set($event); onToggleChange()"
-                    />
-                    <label class="form-check-label text-light small" for="toggleComments" title="Remove inline and block comments from output">
-                        Strip Comments
-                    </label>
-                </div>
+                }
             </div>
+            }
         </div>
 
         <!-- Action Right -->
         <div class="d-flex align-items-center">
-            <button (click)="clearAll.emit()" type="button" class="btn btn-sm btn-outline-danger d-flex align-items-center gap-2">
+            <button (click)="clearAll.emit()" type="button"
+                class="btn btn-sm btn-outline-danger d-flex align-items-center gap-2">
                 <i class="fa-solid fa-trash-can"></i>
                 <span>Clear All</span>
             </button>

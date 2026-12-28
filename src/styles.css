@@ -67,3 +67,44 @@ button {
   backdrop-filter: blur(16px);
   border: 1px solid var(--color-border);
 }
+
+/* Syntax highlighting colors for code panels (highlight.js) */
+.code-highlight .hljs-keyword,
+.code-highlight .hljs-selector-tag,
+.code-highlight .hljs-literal,
+.code-highlight .hljs-section {
+  color: #38bdf8;
+  font-weight: 500;
+}
+
+.code-highlight .hljs-string,
+.code-highlight .hljs-regexp {
+  color: #34d399;
+}
+
+.code-highlight .hljs-number {
+  color: #fbbf24;
+}
+
+.code-highlight .hljs-comment,
+.code-highlight .hljs-quote {
+  color: #64748b;
+  font-style: italic;
+}
+
+.code-highlight .hljs-built_in,
+.code-highlight .hljs-type,
+.code-highlight .hljs-title,
+.code-highlight .hljs-attr {
+  color: #a5b4fc;
+}
+
+.code-highlight .hljs-operator,
+.code-highlight .hljs-punctuation {
+  color: #94a3b8;
+}
+
+.code-highlight .hljs-variable,
+.code-highlight .hljs-symbol {
+  color: #f472b6;
+}

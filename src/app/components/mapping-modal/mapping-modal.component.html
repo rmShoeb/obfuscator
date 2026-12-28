@@ -1,89 +1,139 @@
-<!-- Modal Backdrop -->
 @if (isModalOpen()) {
-<div class="modal-backdrop fade show"></div>
-}
-
-<div class="modal fade" [class.show]="isModalOpen()" [style.display]="isModalOpen() ? 'block' : 'none'" tabindex="-1" role="dialog">
-    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content bg-dark text-light border-secondary border-opacity-50 shadow-lg">
+<div class="mapping-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="mappingModalTitle">
+    <div class="mapping-modal-dialog">
+        <div class="mapping-modal-content">
             <!-- Modal Header -->
-            <div class="modal-header bg-secondary bg-opacity-25 border-secondary border-opacity-25 py-3 px-4">
-                <div class="d-flex align-items-center gap-2">
-                    <h5 class="modal-title mb-0 fw-bold text-light">
-                        <i class="fa-solid fa-book-bookmark text-info me-2"></i>Token Mapping Dictionary
-                    </h5>
-                    <span class="badge bg-info text-dark text-uppercase">{{ activeDialect() }}</span>
+            <div class="mapping-modal-header">
+                <div class="mapping-header-left">
+                    <div class="mapping-header-icon">
+                        <i class="fa-solid fa-book-bookmark"></i>
+                    </div>
+                    <div>
+                        <h5 id="mappingModalTitle" class="mapping-title">Token Mapping Dictionary</h5>
+                        <p class="mapping-subtitle">In-memory session mappings for {{ engine().toUpperCase() }}</p>
+                    </div>
                 </div>
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-secondary bg-opacity-75">{{ mappings().length }} Tokens</span>
-                    <button type="button" class="btn-close btn-close-white" (click)="closeModal()" aria-label="Close"></button>
+
+                <div class="mapping-header-right">
+                    <div class="mapping-stat-pill" title="Unique mapped tokens / total occurrences">
+                        <span class="stat-value">{{ mappings().length }}</span>
+                        <span class="stat-label">token(s)</span>
+                    </div>
                 </div>
             </div>
 
             <!-- Modal Body -->
-            <div class="modal-body p-3 p-md-4">
-                <!-- Search and Filters -->
-                <div class="row g-2 mb-3">
-                    <div class="col-12 col-md-6">
-                        <div class="input-group input-group-sm">
-                            <span class="input-group-text bg-dark text-secondary border-secondary">
-                                <i class="fa-solid fa-magnifying-glass"></i>
-                            </span>
-                            <input
-                                type="text"
-                                [ngModel]="searchQuery()"
-                                (ngModelChange)="searchQuery.set($event)"
-                                class="form-control bg-dark text-light border-secondary"
-                                placeholder="Search token or placeholder..."
-                            />
-                        </div>
+            <div class="mapping-modal-body">
+                <!-- Import / Export Feedback Banner -->
+                @if (statusBanner(); as banner) {
+                <div class="mapping-alert" [class.mapping-alert-success]="banner.type === 'success'"
+                    [class.mapping-alert-error]="banner.type === 'error'" role="alert">
+                    <i class="fa-solid" [class.fa-circle-check]="banner.type === 'success'"
+                        [class.fa-triangle-exclamation]="banner.type === 'error'"></i>
+                    <span class="mapping-alert-text">{{ banner.message }}</span>
+                    <button type="button" class="mapping-alert-close" (click)="dismissStatus()"
+                        aria-label="Dismiss notification">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                }
+
+                <!-- Search & Filter Controls -->
+                <div class="mapping-toolbar">
+                    <div class="mapping-search-wrapper">
+                        <i class="fa-solid fa-magnifying-glass mapping-search-icon"></i>
+                        <input type="text" class="mapping-search-input" [ngModel]="searchQuery()"
+                            (ngModelChange)="searchQuery.set($event)"
+                            [placeholder]="mappingView().searchPlaceholder ?? 'Search original token or placeholder...'" />
+                        @if (searchQuery()) {
+                        <button type="button" class="mapping-search-clear" (click)="clearSearch()"
+                            aria-label="Clear search">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                        }
                     </div>
-                    <div class="col-12 col-md-6 d-flex flex-wrap gap-1 justify-content-md-end">
-                        <button type="button" class="btn btn-sm" [class.btn-info]="selectedFilter() === 'all'" [class.btn-outline-secondary]="selectedFilter() !== 'all'" (click)="selectedFilter.set('all')">All</button>
-                        <button type="button" class="btn btn-sm" [class.btn-primary]="selectedFilter() === 'database'" [class.btn-outline-secondary]="selectedFilter() !== 'database'" (click)="selectedFilter.set('database')">Databases</button>
-                        <button type="button" class="btn btn-sm" [class.btn-info]="selectedFilter() === 'table'" [class.btn-outline-secondary]="selectedFilter() !== 'table'" (click)="selectedFilter.set('table')">Tables</button>
-                        <button type="button" class="btn btn-sm" [class.btn-success]="selectedFilter() === 'column'" [class.btn-outline-secondary]="selectedFilter() !== 'column'" (click)="selectedFilter.set('column')">Columns</button>
-                        <button type="button" class="btn btn-sm" [class.btn-warning]="selectedFilter() === 'string_literal'" [class.btn-outline-secondary]="selectedFilter() !== 'string_literal'" (click)="selectedFilter.set('string_literal')">Strings</button>
-                        <button type="button" class="btn btn-sm" [class.btn-secondary]="selectedFilter() === 'generic'" [class.btn-outline-secondary]="selectedFilter() !== 'generic'" (click)="selectedFilter.set('generic')">Other</button>
+
+                    @if (filterOptions().length > 1) {
+                    <div class="mapping-filter-bar" role="tablist" aria-label="Filter mappings">
+                        @for (filter of filterOptions(); track filter.id) {
+                        <button type="button" role="tab" class="filter-pill"
+                            [class.active]="activeFilterId() === filter.id" [attr.data-tone]="filter.tone"
+                            [attr.aria-selected]="activeFilterId() === filter.id"
+                            (click)="selectedFilter.set(filter.id)">
+                            <span>{{ filter.label }}</span>
+                            <span class="filter-count">{{ filter.count }}</span>
+                        </button>
+                        }
                     </div>
+                    }
                 </div>
 
                 <!-- Table Container -->
-                <div class="table-responsive border border-secondary border-opacity-25 rounded-3" style="max-height: 380px;">
-                    <table class="table table-dark table-hover table-striped mb-0 align-middle">
-                        <thead class="table-secondary text-uppercase small text-secondary position-sticky top-0" style="z-index: 1;">
+                <div class="mapping-table-container">
+                    <table class="mapping-table">
+                        <thead>
                             <tr>
-                                <th scope="col" style="width: 140px;">Category</th>
-                                <th scope="col">Original Token</th>
-                                <th scope="col">Obfuscated Placeholder</th>
-                                <th scope="col" class="text-end" style="width: 80px;">Count</th>
+                                @for (col of columnConfigs(); track col.key) {
+                                <th scope="col" [ngClass]="getColumnAlignClass(col)"
+                                    [class.col-arrow]="col.type === 'arrow'" [style.width]="col.width ?? null"
+                                    [attr.aria-hidden]="col.type === 'arrow' ? 'true' : null">
+                                    {{ col.header }}
+                                </th>
+                                }
                             </tr>
                         </thead>
                         <tbody>
-                            @for (item of filteredMappings(); track item.original + item.obfuscated) {
+                            @for (item of filteredMappings(); track trackMapping(item)) {
                             <tr>
-                                <td>
-                                    @if (item.subCategory === 'database') {
-                                    <span class="badge bg-primary">Database</span>
-                                    } @else if (item.subCategory === 'table') {
-                                    <span class="badge bg-info text-dark">Table</span>
-                                    } @else if (item.subCategory === 'column') {
-                                    <span class="badge bg-success">Column</span>
-                                    } @else if (item.category === 'string_literal') {
-                                    <span class="badge bg-warning text-dark">String</span>
-                                    } @else {
-                                    <span class="badge bg-secondary">Identifier</span>
+                                @for (col of columnConfigs(); track col.key) {
+                                <td [ngClass]="getColumnAlignClass(col)" [class.col-arrow]="col.type === 'arrow'"
+                                    [class.col-token]="col.type === 'original' || col.type === 'obfuscated'">
+                                    @switch (col.type) {
+                                    @case ('badge') {
+                                    @if (getBadge(col, item); as badge) {
+                                    <span class="category-badge" [ngClass]="'tone-' + badge.tone">
+                                        {{ badge.label }}
+                                    </span>
+                                    }
+                                    }
+                                    @case ('original') {
+                                    <code class="token-code token-original"
+                                        [title]="item.original">{{ item.original }}</code>
+                                    }
+                                    @case ('arrow') {
+                                    <i class="fa-solid fa-arrow-right-long"></i>
+                                    }
+                                    @case ('obfuscated') {
+                                    <code class="token-code token-obfuscated"
+                                        [title]="item.obfuscated">{{ item.obfuscated }}</code>
+                                    }
+                                    @case ('count') {
+                                    <span class="count-pill">{{ item.count }}</span>
+                                    }
+                                    @default {
+                                    <span class="cell-text">{{ getCellText(col, item) }}</span>
+                                    }
                                     }
                                 </td>
-                                <td><code class="text-info">{{ item.original }}</code></td>
-                                <td><code class="text-success">{{ item.obfuscated }}</code></td>
-                                <td class="text-end text-secondary">{{ item.count }}</td>
+                                }
                             </tr>
                             } @empty {
                             <tr>
-                                <td colspan="4" class="text-center py-5 text-secondary">
-                                    <i class="fa-regular fa-folder-open fa-2x mb-2 d-block opacity-50"></i>
-                                    <span>No token mappings found matching the current criteria.</span>
+                                <td [attr.colspan]="columnConfigs().length" class="mapping-empty-cell">
+                                    <div class="mapping-empty-state">
+                                        <div class="empty-icon-wrap">
+                                            <i class="fa-regular fa-folder-open"></i>
+                                        </div>
+                                        @if (mappings().length === 0) {
+                                        <p class="empty-title">No token mappings yet</p>
+                                        <p class="empty-desc">Obfuscate code or import a saved mapping JSON file to
+                                            inspect tokens here.</p>
+                                        } @else {
+                                        <p class="empty-title">No matching tokens</p>
+                                        <p class="empty-desc">Try adjusting your search term or switching
+                                            filters.</p>
+                                        }
+                                    </div>
                                 </td>
                             </tr>
                             }
@@ -93,28 +143,32 @@
             </div>
 
             <!-- Modal Footer -->
-            <div class="modal-footer bg-secondary bg-opacity-10 border-secondary border-opacity-25 py-2 px-4 d-flex justify-content-between">
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" (click)="onExportJson()" class="btn btn-sm btn-outline-light d-flex align-items-center gap-1" [disabled]="mappings().length === 0">
+            <div class="mapping-modal-footer">
+                <div class="footer-group">
+                    <button type="button" (click)="onExportJson()" class="modal-btn modal-btn-surface"
+                        [disabled]="mappings().length === 0">
                         <i class="fa-solid fa-download"></i>
                         <span>Export JSON</span>
                     </button>
 
-                    <label class="btn btn-sm btn-outline-info d-flex align-items-center gap-1 mb-0" style="cursor: pointer;">
+                    <label class="modal-btn modal-btn-cyan" title="Import a previously exported mapping JSON file">
                         <i class="fa-solid fa-upload"></i>
                         <span>Import JSON</span>
-                        <input type="file" accept=".json" (change)="onImportFile($event)" style="display: none;" />
+                        <input type="file" accept=".json,application/json" (change)="onImportFile($event)"
+                            class="visually-hidden-input" />
                     </label>
                 </div>
 
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1" (click)="deleteMappings()" [disabled]="mappings().length === 0">
+                <div class="footer-group">
+                    <button type="button" class="modal-btn modal-btn-danger" (click)="deleteMappings()"
+                        [disabled]="mappings().length === 0">
                         <i class="fa-solid fa-trash-can"></i>
                         <span>Delete Mappings</span>
                     </button>
-                    <button type="button" class="btn btn-sm btn-secondary" (click)="closeModal()">Close</button>
+                    <button type="button" class="modal-btn modal-btn-close" (click)="closeModal()">Close</button>
                 </div>
             </div>
         </div>
     </div>
 </div>
+}

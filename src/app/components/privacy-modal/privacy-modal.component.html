@@ -1,0 +1,99 @@
+@if (isModalOpen()) {
+<div class="privacy-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="privacy-modal-dialog">
+        <div class="privacy-modal-content">
+            <!-- Header -->
+            <div class="privacy-modal-header">
+                <div class="privacy-header-left">
+                    <div class="privacy-header-icon">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h5 id="privacyModalTitle" class="privacy-title">Privacy Policy</h5>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="privacy-modal-body">
+                <div class="privacy-lead-card">
+                    <i class="fa-solid fa-lock lead-icon"></i>
+                    <p class="lead-text">
+                        Obfuscator is built on strict client-side isolation. Your code, schema names, string literals,
+                        and token mapping dictionaries are <strong>never stored on disk, persisted in browser storage,
+                            or transmitted over the network</strong>.
+                    </p>
+                </div>
+
+                <div class="privacy-grid">
+                    <section class="privacy-section">
+                        <div class="section-icon icon-emerald">
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+                        <div>
+                            <h6 class="section-title">100% Client-Side Execution</h6>
+                            <p class="section-desc">
+                                Obfuscator has no backend server and makes zero HTTP or API calls to process your data.
+                                All lexical parsing, clause-context tracking, obfuscation, and de-obfuscation run
+                                strictly inside your browser's JavaScript runtime memory.
+                            </p>
+                        </div>
+                    </section>
+
+                    <section class="privacy-section">
+                        <div class="section-icon icon-cyan">
+                            <i class="fa-solid fa-ban"></i>
+                        </div>
+                        <div>
+                            <h6 class="section-title">No Tracking or Telemetry</h6>
+                            <p class="section-desc">
+                                No analytics, tracking scripts, advertising beacons, cookies, or logging endpoints are
+                                included in the application. Static UI assets (fonts, icons, and stylesheets) are loaded
+                                solely to render the interface and never receive your input.
+                            </p>
+                        </div>
+                    </section>
+
+                    <section class="privacy-section">
+                        <div class="section-icon icon-indigo">
+                            <i class="fa-solid fa-memory"></i>
+                        </div>
+                        <div>
+                            <h6 class="section-title">Transient Memory Lifetime</h6>
+                            <p class="section-desc">
+                                Inputs, outputs, and token mappings exist only for your active browser session. They are
+                                never written to <code>localStorage</code>, <code>sessionStorage</code>, or
+                                <code>IndexedDB</code>. Refreshing or closing the tab permanently purges all data from
+                                memory.
+                            </p>
+                        </div>
+                    </section>
+
+                    <section class="privacy-section">
+                        <div class="section-icon icon-amber">
+                            <i class="fa-solid fa-file-shield"></i>
+                        </div>
+                        <div>
+                            <h6 class="section-title">User-Controlled Import & Export</h6>
+                            <p class="section-desc">
+                                Mappings only leave memory when you explicitly click <strong>Export JSON</strong> to
+                                download a file to your device. Imported JSON files are parsed locally via the browser
+                                <code>FileReader</code> API and are never uploaded anywhere.
+                            </p>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Footer -->
+                <div class="privacy-modal-footer">
+                    <span class="footer-note">
+                        <span class="status-dot"></span>
+                        Zero server processing · Session-only memory
+                    </span>
+                    <button type="button" class="privacy-btn-close" (click)="closeModal()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+}
