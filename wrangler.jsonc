@@ -1,0 +1,8 @@
+{
+  "name": "obfuscator",
+  "compatibility_date": "2026-12-28",
+  "assets": {
+    "directory": "./dist/obfuscator/browser",
+    "not_found_handling": "single-page-application"
+  }
+}
