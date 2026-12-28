@@ -1,4 +1,4 @@
-<div class="card bg-dark border-secondary border-opacity-25 shadow-sm h-100 code-panel-card">
+<div class="card bg-dark border-secondary border-opacity-25 shadow-sm code-panel-card">
     <div class="card-header bg-secondary bg-opacity-10 border-secondary border-opacity-25 d-flex justify-content-between align-items-center py-2 px-3">
         <h6 class="mb-0 text-light fw-bold">{{ title() }}</h6>
 
@@ -22,12 +22,18 @@
         </div>
     </div>
 
-    <div class="card-body p-0 flex-grow-1 d-flex flex-column">
+    <div class="card-body p-0 code-editor-wrapper">
+        <pre #highlightPre class="code-highlight" aria-hidden="true"><code [innerHTML]="highlightedCode()"></code></pre>
         <textarea
-            class="form-control font-monospace border-0 bg-transparent text-light p-3 flex-grow-1 code-textarea"
+            #codeTextarea
+            class="code-textarea"
             [(ngModel)]="code"
+            (scroll)="syncScroll(codeTextarea, highlightPre)"
             [placeholder]="placeholder()"
             spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
         ></textarea>
     </div>
 </div>

@@ -1,4 +1,5 @@
-<header class="navbar navbar-dark bg-dark border-bottom border-secondary border-opacity-25 px-3 px-lg-4 py-2 sticky-top shadow-sm">
+<header
+    class="navbar navbar-dark bg-dark border-bottom border-secondary border-opacity-25 px-3 px-lg-4 py-2 sticky-top shadow-sm">
     <div class="d-flex align-items-center gap-2">
         <img src="favicon.svg" alt="Obfuscator Logo" width="28" height="28" class="rounded">
         <div>
@@ -8,9 +9,11 @@
     </div>
 
     <div class="d-flex align-items-center">
-        <div class="privacy-badge">
-            <span class="pulse-dot"></span>
-            <span class="privacy-text">100% In-Browser Privacy</span>
-        </div>
+        <button type="button" class="privacy-btn" (click)="openPrivacyPolicy()">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span class="privacy-text">Privacy Policy</span>
+        </button>
     </div>
 </header>
+
+<app-privacy-modal></app-privacy-modal>

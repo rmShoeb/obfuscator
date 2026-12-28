@@ -1,59 +1,81 @@
-import { Component, output, signal, inject } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
-    SqlDialect,
-    SqlObfuscationOptions,
-    DEFAULT_SQL_OPTIONS
-} from '../../models/sql-obfuscator.model';
-import { SUPPORTED_LANGUAGES, LanguageOption } from '../../models/language-config';
-import { SqlObfuscatorService } from '../../services/sql-obfuscator.service';
+    EngineSelectConfig,
+    EngineToggleConfig,
+    LanguageOption,
+    ObfuscationOptions,
+    ObfuscatorType
+} from '../../models/obfuscator.interface';
+import { SUPPORTED_LANGUAGES } from '../../models/language-config';
+import { CustomSelectComponent, SelectOption } from '../custom-select/custom-select.component';
 
 @Component({
     selector: 'app-options-bar',
     standalone: true,
     imports: [
         CommonModule,
-        FormsModule
+        FormsModule,
+        CustomSelectComponent
     ],
     templateUrl: './options-bar.component.html',
     styleUrl: './options-bar.component.css'
 })
 export class OptionsBarComponent {
-    private sqlService = inject(SqlObfuscatorService);
+    readonly engines = input<LanguageOption[]>(SUPPORTED_LANGUAGES);
+    readonly selectedEngine = input.required<ObfuscatorType>();
+    readonly options = input.required<ObfuscationOptions>();
 
-    readonly optionsChange = output<SqlObfuscationOptions>();
+    readonly engineChange = output<ObfuscatorType>();
+    readonly optionsChange = output<ObfuscationOptions>();
     readonly clearAll = output<void>();
 
-    // Engine options
-    readonly languageOptions = signal<LanguageOption[]>(SUPPORTED_LANGUAGES);
-    readonly selectedEngine = signal<string>(this.languageOptions()[0].id);
+    readonly activeEngineConfig = computed<LanguageOption | null>(() =>
+        this.engines().find(e => e.id === this.selectedEngine()) ?? null
+    );
 
-    // SQL Dialects from service
-    readonly dialects = this.sqlService.supportedDialects;
-    readonly selectedDialect = this.sqlService.currentDialect;
+    readonly engineSelectOptions = computed<SelectOption[]>(() =>
+        this.engines().map(opt => ({
+            value: opt.id,
+            label: opt.label,
+            disabled: opt.disabled
+        }))
+    );
 
-    // Toggles
-    readonly maskLiterals = signal<boolean>(DEFAULT_SQL_OPTIONS.maskLiterals);
-    readonly maskIdentifiers = signal<boolean>(DEFAULT_SQL_OPTIONS.maskIdentifiers);
-    readonly stripComments = signal<boolean>(DEFAULT_SQL_OPTIONS.stripComments);
+    readonly activeSelects = computed<EngineSelectConfig[]>(() =>
+        this.activeEngineConfig()?.selects ?? []
+    );
 
-    onDialectChange(event: Event): void {
-        const val = (event.target as HTMLSelectElement).value as SqlDialect;
-        this.sqlService.setDialect(val);
-        this.emitOptions();
+    readonly activeToggles = computed<EngineToggleConfig[]>(() =>
+        this.activeEngineConfig()?.toggles ?? []
+    );
+
+    onEngineChange(engine: string): void {
+        this.engineChange.emit(engine as ObfuscatorType);
     }
 
-    onToggleChange(): void {
-        this.emitOptions();
+    getSelectValue(config: EngineSelectConfig): string {
+        const value = this.options()[config.key];
+        return typeof value === 'string' ? value : config.defaultValue;
     }
 
-    private emitOptions(): void {
+    onSelectChange(key: string, value: string): void {
         this.optionsChange.emit({
-            dialect: this.selectedDialect(),
-            maskLiterals: this.maskLiterals(),
-            maskIdentifiers: this.maskIdentifiers(),
-            stripComments: this.stripComments()
+            ...this.options(),
+            [key]: value
+        });
+    }
+
+    getToggleValue(config: EngineToggleConfig): boolean {
+        const value = this.options()[config.key];
+        return typeof value === 'boolean' ? value : config.defaultValue;
+    }
+
+    onToggleChange(key: string, value: boolean): void {
+        this.optionsChange.emit({
+            ...this.options(),
+            [key]: value
         });
     }
 }

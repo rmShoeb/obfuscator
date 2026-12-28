@@ -1,19 +1,75 @@
 .code-panel-card {
-    min-height: 480px;
     background-color: #0f172a !important;
+    overflow: hidden;
+}
+
+.code-editor-wrapper {
+    position: relative;
+    flex: 0 0 440px;
+    height: 440px;
+    width: 100%;
+    overflow: hidden;
+    background-color: #0b1120;
+}
+
+/* Shared metrics guarantee pixel-identical wrapping & caret alignment */
+.code-highlight,
+.code-textarea {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 1rem;
+    border: 0;
+    box-sizing: border-box;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.55;
+    letter-spacing: normal;
+    tab-size: 2;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.code-highlight {
+    pointer-events: none;
+    color: #e2e8f0;
+    background: transparent;
+    z-index: 1;
+}
+
+.code-highlight code {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+    background: transparent;
+    padding: 0;
+    white-space: inherit;
 }
 
 .code-textarea {
-    min-height: 440px;
-    outline: none !important;
-    box-shadow: none !important;
-    font-size: 0.9rem;
-    line-height: 1.5;
-    tab-size: 2;
-    white-space: pre;
+    resize: none;
+    background: transparent;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    caret-color: #22d3ee;
+    outline: none;
+    z-index: 2;
 }
 
-.code-textarea:focus {
-    background-color: transparent !important;
-    color: #f8fafc !important;
+.code-textarea::placeholder {
+    color: #7c90a8;
+    -webkit-text-fill-color: #7c90a8;
+    opacity: 1;
+}
+
+.code-textarea::selection {
+    background: rgba(6, 182, 212, 0.28);
+    color: transparent;
 }

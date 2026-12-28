@@ -1,14 +1,16 @@
 import {
+    ExportedMappingPackage,
     IdentifierSubCategory,
-    ImportResult,
     ObfuscationResult,
+    ObfuscatorType,
     TokenCategory,
     TokenMapping
 } from '../../models/obfuscator.interface';
 import {
     DEFAULT_SQL_OPTIONS,
-    ExportedMappingPackage,
     SqlDialect,
+    SqlExportedMappingPackage,
+    SqlImportResult,
     SqlObfuscationOptions
 } from '../../models/sql-obfuscator.model';
 
@@ -186,43 +188,80 @@ export abstract class BaseSqlEngine {
         }));
     }
 
-    exportMappings(): string {
-        const pkg: ExportedMappingPackage = {
+    exportMappings(engine: ObfuscatorType = ObfuscatorType.SQL): string {
+        const basePkg: ExportedMappingPackage = {
             version: '1.0',
-            dialect: this.dialect,
+            engine,
             exportedAt: new Date().toISOString(),
             mappings: this.getMappings()
         };
-        return JSON.stringify(pkg, null, 2);
+
+        if (engine === ObfuscatorType.SQL) {
+            const sqlPkg: SqlExportedMappingPackage = {
+                ...basePkg,
+                dialect: this.dialect
+            };
+            return JSON.stringify(sqlPkg, null, 2);
+        }
+
+        return JSON.stringify(basePkg, null, 2);
     }
 
-    importMappings(jsonStr: string): ImportResult {
+    importMappings(jsonStr: string, expectedEngine: ObfuscatorType = ObfuscatorType.SQL): SqlImportResult {
         try {
             if (!jsonStr || jsonStr.trim() === '') {
                 return { success: false, count: 0, error: 'JSON content is empty.' };
             }
 
             const parsed = JSON.parse(jsonStr);
-            if (!parsed || typeof parsed !== 'object') {
-                return { success: false, count: 0, error: 'Invalid JSON format.' };
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                return {
+                    success: false,
+                    count: 0,
+                    error: 'Invalid JSON format. Expected a mapping object with "engine" and "mappings".'
+                };
             }
 
-            let mappingsList: any[] | null = null;
-            let detectedDialect: string | undefined = undefined;
+            if (typeof parsed.engine !== 'string' || !parsed.engine.trim()) {
+                return {
+                    success: false,
+                    count: 0,
+                    error: 'JSON payload missing valid "engine" field.'
+                };
+            }
 
-            if (Array.isArray(parsed)) {
-                mappingsList = parsed;
-            } else if (parsed.mappings && Array.isArray(parsed.mappings)) {
-                mappingsList = parsed.mappings;
-                if (typeof parsed.dialect === 'string') {
-                    detectedDialect = parsed.dialect;
+            const detectedEngine = parsed.engine.trim().toLowerCase() as ObfuscatorType;
+            if (detectedEngine !== expectedEngine) {
+                return {
+                    success: false,
+                    count: 0,
+                    error: `Engine mismatch: file is for "${detectedEngine}", but "${expectedEngine}" is currently selected.`
+                };
+            }
+
+            let detectedDialect: SqlDialect | undefined = undefined;
+            if (detectedEngine === ObfuscatorType.SQL) {
+                if (typeof parsed.dialect !== 'string' || !parsed.dialect.trim()) {
+                    return {
+                        success: false,
+                        count: 0,
+                        error: 'SQL mapping JSON must include a valid "dialect" field.'
+                    };
                 }
+                detectedDialect = parsed.dialect.trim().toLowerCase() as SqlDialect;
+            } else if (parsed.dialect !== undefined) {
+                return {
+                    success: false,
+                    count: 0,
+                    error: `Invalid mapping JSON: "dialect" should only be included when engine is "${ObfuscatorType.SQL}".`
+                };
             }
 
-            if (!mappingsList) {
+            if (!Array.isArray(parsed.mappings)) {
                 return { success: false, count: 0, error: 'JSON payload missing valid "mappings" list.' };
             }
 
+            const mappingsList = parsed.mappings;
             let importedCount = 0;
             for (const item of mappingsList) {
                 if (item && typeof item.original === 'string' && typeof item.obfuscated === 'string') {
@@ -248,7 +287,12 @@ export abstract class BaseSqlEngine {
                 }
             }
 
-            return { success: true, count: importedCount, dialect: detectedDialect };
+            return {
+                success: true,
+                count: importedCount,
+                engine: detectedEngine,
+                ...(detectedDialect ? { dialect: detectedDialect } : {})
+            };
         } catch (err: any) {
             return { success: false, count: 0, error: `JSON Parse Error: ${err.message || err}` };
         }
